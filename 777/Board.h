@@ -19,4 +19,5 @@ public:
     bool moveRight();
     bool moveUp();
     bool moveDown();
+    bool hasAvailableMoves() const;
 };

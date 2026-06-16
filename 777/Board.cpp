@@ -163,3 +163,22 @@ bool Board::moveDown() {
     }
     return totalMoved;
 }
+bool Board::hasAvailableMoves() const {
+    // Проверка пустых клеток
+    for (int r = 0; r < 4; ++r) {
+        for (int c = 0; c < 4; ++c) {
+            if (grid[r][c] == 0) return true;
+        }
+    }
+
+    // Проверка соседних одинаковых клеток
+    for (int r = 0; r < 4; ++r) {
+        for (int c = 0; c < 4; ++c) {
+            int val = grid[r][c];
+            if (c < 3 && grid[r][c + 1] == val) return true;
+            if (r < 3 && grid[r + 1][c] == val) return true;
+        }
+    }
+
+    return false;
+}
