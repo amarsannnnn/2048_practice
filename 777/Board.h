@@ -15,4 +15,8 @@ public:
 
     bool slideRowLeft(int row[4], int& scoreGained);
     bool moveLeft();
+
+    bool moveRight();
+    bool moveUp();
+    bool moveDown();
 };

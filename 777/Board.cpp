@@ -1,30 +1,3 @@
-#include "Board.h"
-
-Board::Board() {
-    reset();
-}
-
-void Board::reset() {
-    for (int r = 0; r < 4; ++r) {
-        for (int c = 0; c < 4; ++c) {
-            grid[r][c] = 0;
-        }
-    }
-    score = 0;
-}
-
-int Board::getTile(int r, int c) const {
-    if (r >= 0 && r < 4 && c >= 0 && c < 4) {
-        return grid[r][c];
-    }
-    return 0;
-}
-
-void Board::setTile(int r, int c, int val) {
-    if (r >= 0 && r < 4 && c >= 0 && c < 4) {
-        grid[r][c] = val;
-    }
-}
 #include <cstdlib>
 #include <ctime>
 #include <vector>
@@ -100,6 +73,86 @@ bool Board::moveLeft() {
             totalScoreGained += scoreGained;
             for (int j = 0; j < 4; ++j) {
                 grid[i][j] = row[j];
+            }
+        }
+    }
+
+    if (totalMoved) {
+        score += totalScoreGained;
+        spawnTile();
+    }
+    return totalMoved;
+}
+bool Board::moveRight() {
+    bool totalMoved = false;
+    int totalScoreGained = 0;
+
+    for (int i = 0; i < 4; ++i) {
+        int row[4];
+        for (int j = 0; j < 4; ++j) {
+            row[j] = grid[i][3 - j];
+        }
+
+        int scoreGained = 0;
+        if (slideRowLeft(row, scoreGained)) {
+            totalMoved = true;
+            totalScoreGained += scoreGained;
+            for (int j = 0; j < 4; ++j) {
+                grid[i][3 - j] = row[j];
+            }
+        }
+    }
+
+    if (totalMoved) {
+        score += totalScoreGained;
+        spawnTile();
+    }
+    return totalMoved;
+}
+
+bool Board::moveUp() {
+    bool totalMoved = false;
+    int totalScoreGained = 0;
+
+    for (int j = 0; j < 4; ++j) {
+        int row[4];
+        for (int i = 0; i < 4; ++i) {
+            row[i] = grid[i][j];
+        }
+
+        int scoreGained = 0;
+        if (slideRowLeft(row, scoreGained)) {
+            totalMoved = true;
+            totalScoreGained += scoreGained;
+            for (int i = 0; i < 4; ++i) {
+                grid[i][j] = row[i];
+            }
+        }
+    }
+
+    if (totalMoved) {
+        score += totalScoreGained;
+        spawnTile();
+    }
+    return totalMoved;
+}
+
+bool Board::moveDown() {
+    bool totalMoved = false;
+    int totalScoreGained = 0;
+
+    for (int j = 0; j < 4; ++j) {
+        int row[4];
+        for (int i = 0; i < 4; ++i) {
+            row[i] = grid[3 - i][j];
+        }
+
+        int scoreGained = 0;
+        if (slideRowLeft(row, scoreGained)) {
+            totalMoved = true;
+            totalScoreGained += scoreGained;
+            for (int i = 0; i < 4; ++i) {
+                grid[3 - i][j] = row[i];
             }
         }
     }
