@@ -51,6 +51,19 @@ int main() {
 
         char key = _getch();
 
+        // Обработка стрелок
+        if (key == -32 || key == 224) {
+            key = _getch();
+            switch (key) {
+            case 72: board.moveUp(); break;
+            case 80: board.moveDown(); break;
+            case 75: board.moveLeft(); break;
+            case 77: board.moveRight(); break;
+            }
+            continue;
+        }
+
+        // Обработка WASD
         switch (key) {
         case 'a': case 'A': board.moveLeft(); break;
         case 'd': case 'D': board.moveRight(); break;
