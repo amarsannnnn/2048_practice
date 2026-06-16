@@ -1,20 +1,95 @@
-﻿// 777.cpp : Этот файл содержит функцию "main". Здесь начинается и заканчивается выполнение программы.
-//
+﻿#include <iostream>
+#include <cstdlib>
+#include <ctime>
+#include <conio.h>
+#include <Windows.h>
+#include "Board.h"
 
-#include <iostream>
+using namespace std;
 
-int main()
-{
-    std::cout << "Hello World!\n";
+void fixConsole() {
+    SetConsoleCP(1251);
+    SetConsoleOutputCP(1251);
 }
 
-// Запуск программы: CTRL+F5 или меню "Отладка" > "Запуск без отладки"
-// Отладка программы: F5 или меню "Отладка" > "Запустить отладку"
+void printBoard(const Board& board) {
+    cout << "\n+----+----+----+----+" << endl;
+    for (int r = 0; r < 4; ++r) {
+        cout << "|";
+        for (int c = 0; c < 4; ++c) {
+            int val = board.getTile(r, c);
+            if (val == 0) {
+                cout << "    |";
+            }
+            else {
+                cout << " " << val << " |";
+            }
+        }
+        cout << "\n+----+----+----+----+" << endl;
+    }
+    cout << "Счет: " << board.getScore() << endl;
+}
 
-// Советы по началу работы 
-//   1. В окне обозревателя решений можно добавлять файлы и управлять ими.
-//   2. В окне Team Explorer можно подключиться к системе управления версиями.
-//   3. В окне "Выходные данные" можно просматривать выходные данные сборки и другие сообщения.
-//   4. В окне "Список ошибок" можно просматривать ошибки.
-//   5. Последовательно выберите пункты меню "Проект" > "Добавить новый элемент", чтобы создать файлы кода, или "Проект" > "Добавить существующий элемент", чтобы добавить в проект существующие файлы кода.
-//   6. Чтобы снова открыть этот проект позже, выберите пункты меню "Файл" > "Открыть" > "Проект" и выберите SLN-файл.
+int main() {
+    fixConsole();
+    srand(static_cast<unsigned int>(time(nullptr)));
+
+    Board board;
+    board.spawnTile();
+    board.spawnTile();
+
+    bool gameOver = false;
+
+    cout << "=== 2048 Game ===" << endl;
+    cout << "Управление: W(вверх) A(влево) S(вниз) D(вправо) Q(выход)" << endl;
+
+    while (!gameOver) {
+        system("cls");
+        cout << "=== 2048 Game ===" << endl;
+        cout << "Управление: W(вверх) A(влево) S(вниз) D(вправо) Q(выход)" << endl;
+        printBoard(board);
+
+        char key = _getch();
+
+        switch (key) {
+        case 'a': case 'A': board.moveLeft(); break;
+        case 'd': case 'D': board.moveRight(); break;
+        case 'w': case 'W': board.moveUp(); break;
+        case 's': case 'S': board.moveDown(); break;
+        case 'q': case 'Q':
+            cout << "Выход из игры..." << endl;
+            return 0;
+        default: continue;
+        }
+
+        // Проверка победы
+        for (int r = 0; r < 4; ++r) {
+            for (int c = 0; c < 4; ++c) {
+                if (board.getTile(r, c) == 2048) {
+                    system("cls");
+                    cout << "=== 2048 Game ===" << endl;
+                    printBoard(board);
+                    cout << "\nПОБЕДА! Вы набрали 2048!" << endl;
+                    cout << "Итоговый счет: " << board.getScore() << endl;
+                    cout << "Нажмите любую клавишу для выхода..." << endl;
+                    _getch();
+                    return 0;
+                }
+            }
+        }
+
+        // Проверка поражения
+        if (!board.hasAvailableMoves()) {
+            system("cls");
+            cout << "=== 2048 Game ===" << endl;
+            printBoard(board);
+            cout << "\nИГРА ОКОНЧЕНА! Нет доступных ходов." << endl;
+            cout << "Итоговый счет: " << board.getScore() << endl;
+            cout << "Нажмите любую клавишу для выхода..." << endl;
+            _getch();
+            gameOver = true;
+        }
+    }
+
+    return 0;
+}
