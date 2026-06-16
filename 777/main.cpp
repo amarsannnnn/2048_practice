@@ -22,7 +22,10 @@ void printBoard(const Board& board) {
                 cout << "    |";
             }
             else {
-                cout << " " << val << " |";
+                if (val < 10) cout << " " << val << " |";
+                else if (val < 100) cout << " " << val << " |";
+                else if (val < 1000) cout << " " << val << "|";
+                else cout << val << "|";
             }
         }
         cout << "\n+----+----+----+----+" << endl;
@@ -38,16 +41,28 @@ int main() {
     board.spawnTile();
     board.spawnTile();
 
-    bool gameOver = false;
-
     cout << "=== 2048 Game ===" << endl;
-    cout << "Управление: W(вверх) A(влево) S(вниз) D(вправо) Q(выход)" << endl;
+    cout << "Управление: стрелки или WASD (Q - выход)" << endl;
 
-    while (!gameOver) {
+    while (true) {
         system("cls");
         cout << "=== 2048 Game ===" << endl;
-        cout << "Управление: W(вверх) A(влево) S(вниз) D(вправо) Q(выход)" << endl;
+        cout << "Управление: стрелки или WASD (Q - выход)" << endl;
         printBoard(board);
+
+        cout << "Есть ходы? " << (board.hasAvailableMoves() ? "ДА" : "НЕТ") << endl;
+
+        // Проверка поражения
+        if (!board.hasAvailableMoves()) {
+            system("cls");
+            cout << "=== 2048 Game ===" << endl;
+            printBoard(board);
+            cout << "\nИГРА ОКОНЧЕНА! Нет доступных ходов." << endl;
+            cout << "Итоговый счет: " << board.getScore() << endl;
+            cout << "Нажмите любую клавишу для выхода..." << endl;
+            _getch();
+            return 0;
+        }
 
         char key = _getch();
 
@@ -76,31 +91,24 @@ int main() {
         }
 
         // Проверка победы
+        bool win = false;
         for (int r = 0; r < 4; ++r) {
             for (int c = 0; c < 4; ++c) {
                 if (board.getTile(r, c) == 2048) {
-                    system("cls");
-                    cout << "=== 2048 Game ===" << endl;
-                    printBoard(board);
-                    cout << "\nПОБЕДА! Вы набрали 2048!" << endl;
-                    cout << "Итоговый счет: " << board.getScore() << endl;
-                    cout << "Нажмите любую клавишу для выхода..." << endl;
-                    _getch();
-                    return 0;
+                    win = true;
                 }
             }
         }
 
-        // Проверка поражения
-        if (!board.hasAvailableMoves()) {
+        if (win) {
             system("cls");
             cout << "=== 2048 Game ===" << endl;
             printBoard(board);
-            cout << "\nИГРА ОКОНЧЕНА! Нет доступных ходов." << endl;
+            cout << "\nПОБЕДА! Вы набрали 2048!" << endl;
             cout << "Итоговый счет: " << board.getScore() << endl;
             cout << "Нажмите любую клавишу для выхода..." << endl;
             _getch();
-            gameOver = true;
+            return 0;
         }
     }
 
