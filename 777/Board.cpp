@@ -25,3 +25,26 @@ void Board::setTile(int r, int c, int val) {
         grid[r][c] = val;
     }
 }
+#include <cstdlib>
+#include <ctime>
+#include <vector>
+
+bool Board::spawnTile() {
+    std::vector<std::pair<int, int>> emptyCells;
+    for (int r = 0; r < 4; ++r) {
+        for (int c = 0; c < 4; ++c) {
+            if (grid[r][c] == 0) {
+                emptyCells.push_back({ r, c });
+            }
+        }
+    }
+
+    if (emptyCells.empty()) {
+        return false;
+    }
+
+    int idx = std::rand() % emptyCells.size();
+    int val = (std::rand() % 100 < 90) ? 2 : 4;
+    grid[emptyCells[idx].first][emptyCells[idx].second] = val;
+    return true;
+}
