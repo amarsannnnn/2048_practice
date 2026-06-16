@@ -12,4 +12,7 @@ public:
     void setTile(int r, int c, int val);
     int getScore() const { return score; }
     bool spawnTile();
+
+    bool slideRowLeft(int row[4], int& scoreGained);
+    bool moveLeft();
 };

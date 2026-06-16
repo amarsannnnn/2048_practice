@@ -48,3 +48,65 @@ bool Board::spawnTile() {
     grid[emptyCells[idx].first][emptyCells[idx].second] = val;
     return true;
 }
+bool Board::slideRowLeft(int row[4], int& scoreGained) {
+    bool moved = false;
+    int temp[4] = { 0 };
+    int targetIdx = 0;
+
+    for (int i = 0; i < 4; ++i) {
+        if (row[i] != 0) {
+            temp[targetIdx++] = row[i];
+        }
+    }
+
+    for (int i = 0; i < 3; ++i) {
+        if (temp[i] != 0 && temp[i] == temp[i + 1]) {
+            temp[i] *= 2;
+            scoreGained += temp[i];
+            temp[i + 1] = 0;
+        }
+    }
+
+    int final[4] = { 0 };
+    int finalIdx = 0;
+    for (int i = 0; i < 4; ++i) {
+        if (temp[i] != 0) {
+            final[finalIdx++] = temp[i];
+        }
+    }
+
+    for (int i = 0; i < 4; ++i) {
+        if (row[i] != final[i]) {
+            moved = true;
+            row[i] = final[i];
+        }
+    }
+    return moved;
+}
+
+bool Board::moveLeft() {
+    bool totalMoved = false;
+    int totalScoreGained = 0;
+
+    for (int i = 0; i < 4; ++i) {
+        int row[4];
+        for (int j = 0; j < 4; ++j) {
+            row[j] = grid[i][j];
+        }
+
+        int scoreGained = 0;
+        if (slideRowLeft(row, scoreGained)) {
+            totalMoved = true;
+            totalScoreGained += scoreGained;
+            for (int j = 0; j < 4; ++j) {
+                grid[i][j] = row[j];
+            }
+        }
+    }
+
+    if (totalMoved) {
+        score += totalScoreGained;
+        spawnTile();
+    }
+    return totalMoved;
+}
