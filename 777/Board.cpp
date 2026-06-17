@@ -1,13 +1,40 @@
+#include "Board.h"
 #include <cstdlib>
 #include <ctime>
 #include <vector>
+
+Board::Board() {
+    reset();
+}
+
+void Board::reset() {
+    for (int r = 0; r < 4; ++r) {
+        for (int c = 0; c < 4; ++c) {
+            grid[r][c] = 0;
+        }
+    }
+    score = 0;
+}
+
+int Board::getTile(int r, int c) const {
+    if (r >= 0 && r < 4 && c >= 0 && c < 4) {
+        return grid[r][c];
+    }
+    return 0;
+}
+
+void Board::setTile(int r, int c, int val) {
+    if (r >= 0 && r < 4 && c >= 0 && c < 4) {
+        grid[r][c] = val;
+    }
+}
 
 bool Board::spawnTile() {
     std::vector<std::pair<int, int>> emptyCells;
     for (int r = 0; r < 4; ++r) {
         for (int c = 0; c < 4; ++c) {
             if (grid[r][c] == 0) {
-                emptyCells.push_back({ r, c });
+                emptyCells.push_back({r, c});
             }
         }
     }
@@ -21,9 +48,10 @@ bool Board::spawnTile() {
     grid[emptyCells[idx].first][emptyCells[idx].second] = val;
     return true;
 }
+
 bool Board::slideRowLeft(int row[4], int& scoreGained) {
     bool moved = false;
-    int temp[4] = { 0 };
+    int temp[4] = {0};
     int targetIdx = 0;
 
     for (int i = 0; i < 4; ++i) {
@@ -40,7 +68,7 @@ bool Board::slideRowLeft(int row[4], int& scoreGained) {
         }
     }
 
-    int final[4] = { 0 };
+    int final[4] = {0};
     int finalIdx = 0;
     for (int i = 0; i < 4; ++i) {
         if (temp[i] != 0) {
@@ -83,6 +111,7 @@ bool Board::moveLeft() {
     }
     return totalMoved;
 }
+
 bool Board::moveRight() {
     bool totalMoved = false;
     int totalScoreGained = 0;
@@ -163,15 +192,14 @@ bool Board::moveDown() {
     }
     return totalMoved;
 }
+
 bool Board::hasAvailableMoves() const {
-    // Проверка пустых клеток
     for (int r = 0; r < 4; ++r) {
         for (int c = 0; c < 4; ++c) {
             if (grid[r][c] == 0) return true;
         }
     }
 
-    // Проверка соседних одинаковых клеток
     for (int r = 0; r < 4; ++r) {
         for (int c = 0; c < 4; ++c) {
             int val = grid[r][c];
@@ -181,4 +209,20 @@ bool Board::hasAvailableMoves() const {
     }
 
     return false;
+}
+
+void Board::getGrid(int outGrid[4][4]) const {
+    for (int r = 0; r < 4; ++r) {
+        for (int c = 0; c < 4; ++c) {
+            outGrid[r][c] = grid[r][c];
+        }
+    }
+}
+
+void Board::setGrid(const int inGrid[4][4]) {
+    for (int r = 0; r < 4; ++r) {
+        for (int c = 0; c < 4; ++c) {
+            grid[r][c] = inGrid[r][c];
+        }
+    }
 }
