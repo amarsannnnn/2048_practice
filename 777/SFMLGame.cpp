@@ -3,7 +3,6 @@
 #include <cstdlib>
 #include <ctime>
 #include "Board.h"
-#pragma comment(linker, "/SUBSYSTEM:WINDOWS")
 
 using namespace std;
 
@@ -25,6 +24,35 @@ sf::Color getTileColor(int value) {
     }
 }
 
+void drawBoard(sf::RenderWindow& window, const Board& board, sf::Font& font) {
+    for (int r = 0; r < 4; ++r) {
+        for (int c = 0; c < 4; ++c) {
+            int val = board.getTile(r, c);
+            float x = 30 + c * 135;
+            float y = 100 + r * 135;
+
+            sf::RectangleShape tile({ 120, 120 });
+            tile.setPosition({ x, y });
+            tile.setFillColor(getTileColor(val));
+            tile.setOutlineThickness(3);
+            tile.setOutlineColor(sf::Color(187, 173, 160));
+            window.draw(tile);
+
+            if (val != 0) {
+                sf::Text text(font, std::to_string(val), 36);
+                text.setFillColor(sf::Color(60, 58, 50));
+                text.setStyle(sf::Text::Bold);
+
+                sf::FloatRect textRect = text.getLocalBounds();
+                text.setOrigin({ textRect.position.x + textRect.size.x / 2.0f,
+                               textRect.position.y + textRect.size.y / 2.0f });
+                text.setPosition({ x + 60, y + 60 });
+                window.draw(text);
+            }
+        }
+    }
+}
+
 int WinMain() {
     srand(static_cast<unsigned int>(time(nullptr)));
 
@@ -41,7 +69,7 @@ int WinMain() {
     }
 
     while (window.isOpen()) {
-        // Обработка событий (правильный синтаксис SFML 3)
+        // Обработка событий
         while (const std::optional<sf::Event> event = window.pollEvent()) {
             if (event->is<sf::Event::Closed>()) {
                 window.close();
@@ -50,44 +78,76 @@ int WinMain() {
                 if (keyPressed->code == sf::Keyboard::Key::Escape) {
                     window.close();
                 }
+
+                // УПРАВЛЕНИЕ: WASD + Стрелки
+                bool moved = false;
+                if (keyPressed->code == sf::Keyboard::Key::A ||
+                    keyPressed->code == sf::Keyboard::Key::Left) {
+                    moved = board.moveLeft();
+                }
+                else if (keyPressed->code == sf::Keyboard::Key::D ||
+                    keyPressed->code == sf::Keyboard::Key::Right) {
+                    moved = board.moveRight();
+                }
+                else if (keyPressed->code == sf::Keyboard::Key::W ||
+                    keyPressed->code == sf::Keyboard::Key::Up) {
+                    moved = board.moveUp();
+                }
+                else if (keyPressed->code == sf::Keyboard::Key::S ||
+                    keyPressed->code == sf::Keyboard::Key::Down) {
+                    moved = board.moveDown();
+                }
+
+                // Если ход сделан — спавним новую плитку
+                if (moved) {
+                    board.spawnTile();
+                }
             }
         }
 
         window.clear(sf::Color(250, 248, 239));
 
-        // Рисуем сетку 4x4 с плитками
+        // Отрисовка поля
+        drawBoard(window, board, font);
+
+        // Счёт
+        sf::Text scoreText(font, "Счёт: " + std::to_string(board.getScore()), 28);
+        scoreText.setFillColor(sf::Color(60, 58, 50));
+        scoreText.setPosition({ 30, 30 });
+        window.draw(scoreText);
+
+        // Проверка победы
+        bool win = false;
         for (int r = 0; r < 4; ++r) {
             for (int c = 0; c < 4; ++c) {
-                int val = board.getTile(r, c);
-                float x = 30 + c * 135;
-                float y = 100 + r * 135;
-
-                sf::RectangleShape tile({ 120, 120 });
-                tile.setPosition({ x, y });
-                tile.setFillColor(getTileColor(val));
-                tile.setOutlineThickness(3);
-                tile.setOutlineColor(sf::Color(187, 173, 160));
-                window.draw(tile);
-
-                if (val != 0) {
-                    sf::Text text(font, std::to_string(val), 36);
-                    text.setFillColor(sf::Color(119, 110, 101));
-                    text.setStyle(sf::Text::Bold);
-
-                    sf::FloatRect textRect = text.getLocalBounds();
-                    text.setOrigin({ textRect.position.x + textRect.size.x / 2.0f,
-                                   textRect.position.y + textRect.size.y / 2.0f });
-                    text.setPosition({ x + 60, y + 60 });
-                    window.draw(text);
+                if (board.getTile(r, c) == 2048) {
+                    win = true;
                 }
             }
         }
 
-        // Счёт
-        sf::Text scoreText(font, "Счёт: " + std::to_string(board.getScore()), 28);
-        scoreText.setFillColor(sf::Color(119, 110, 101));
-        scoreText.setPosition({ 30, 30 });
-        window.draw(scoreText);
+        if (win) {
+            sf::Text winText(font, "ПОБЕДА! 2048!", 48);
+            winText.setFillColor(sf::Color(255, 215, 0));
+            winText.setStyle(sf::Text::Bold);
+            sf::FloatRect winRect = winText.getLocalBounds();
+            winText.setOrigin({ winRect.position.x + winRect.size.x / 2.0f,
+                              winRect.position.y + winRect.size.y / 2.0f });
+            winText.setPosition({ 300, 350 });
+            window.draw(winText);
+        }
+
+        // Проверка поражения
+        if (!board.hasAvailableMoves()) {
+            sf::Text loseText(font, "ИГРА ОКОНЧЕНА!", 48);
+            loseText.setFillColor(sf::Color(255, 0, 0));
+            loseText.setStyle(sf::Text::Bold);
+            sf::FloatRect loseRect = loseText.getLocalBounds();
+            loseText.setOrigin({ loseRect.position.x + loseRect.size.x / 2.0f,
+                              loseRect.position.y + loseRect.size.y / 2.0f });
+            loseText.setPosition({ 300, 350 });
+            window.draw(loseText);
+        }
 
         window.display();
     }
