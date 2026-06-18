@@ -4,6 +4,7 @@
 #include <iostream>
 #include <Windows.h>
 #include "Board.h"
+#include "SaveManager.h"
 
 using namespace std;
 
@@ -32,8 +33,7 @@ sf::Color getTileColor(int val) {
 
 bool initFont(sf::Font& font) {
     string paths[] = {
-        "C:\\Windows\\Fonts\\arial.ttf",
-        "C:\\Windows\\Fonts\\calibri.ttf"
+        "C:\\Windows\\Fonts\\arial.ttf"
     };
     for (const auto& path : paths) {
         if (font.loadFromFile(path)) return true;
@@ -52,6 +52,7 @@ int main() {
     bool fontLoaded = initFont(font);
 
     Board board;
+    GameState saveState;
     int best = 0;
 
     bool inMenu = true;
@@ -115,6 +116,36 @@ int main() {
                     inMenu = true;
                     gameOver = false;
                 }
+                // Сохранение по клавише F
+                if (event.key.code == sf::Keyboard::F && !inMenu && !gameOver) {
+                    saveState.score = board.getScore();
+                    saveState.best = best;
+                    saveState.moves = 0;
+                    saveState.time = 0;
+                    board.getGrid(saveState.grid);
+
+                    if (SaveManager::save("save.txt", saveState)) {
+                        cout << "Игра сохранена!" << endl;
+                    }
+                    else {
+                        cout << "Ошибка сохранения!" << endl;
+                    }
+                }
+
+                // Загрузка по клавише L
+                if (event.key.code == sf::Keyboard::L && inMenu) {
+                    if (SaveManager::load("save.txt", saveState)) {
+                        board.setGrid(saveState.grid);
+                        board.setScore(saveState.score);
+                        best = saveState.best;
+                        inMenu = false;
+                        gameOver = false;
+                        cout << "Игра загружена!" << endl;
+                    }
+                    else {
+                        cout << "Нет сохранения!" << endl;
+                    }
+                }
             }
 
             // Клик мыши
@@ -132,6 +163,20 @@ int main() {
                             best = 0;
                             inMenu = false;
                             gameOver = false;
+                        }
+                        // ЗАГРУЗКА (430-490)
+                        if (mx >= 150 && mx <= 450 && my >= 430 && my <= 490) {
+                            if (SaveManager::load("save.txt", saveState)) {
+                                board.setGrid(saveState.grid);
+                                board.setScore(saveState.score);
+                                best = saveState.best;
+                                inMenu = false;
+                                gameOver = false;
+                                cout << "Игра загружена!" << endl;
+                            }
+                            else {
+                                cout << "Нет сохранения!" << endl;
+                            }
                         }
                         // Выход
                         if (mx >= 150 && mx <= 450 && my >= 430 && my <= 490) {
@@ -174,6 +219,20 @@ int main() {
             text1.setPosition(300, 380);
             window.draw(text1);
 
+
+            // ===== НОВАЯ КНОПКА "LOAD" =====
+            sf::RectangleShape btnLoad(sf::Vector2f(300, 60));
+            btnLoad.setPosition(150, 430);
+            btnLoad.setFillColor(sf::Color(143, 122, 102));
+            window.draw(btnLoad);
+
+            sf::Text textLoad("Load Game", font, 24);
+            textLoad.setFillColor(sf::Color::White);
+            tr = textLoad.getLocalBounds();
+            textLoad.setOrigin(tr.width / 2, tr.height / 2);
+            textLoad.setPosition(300, 460);
+            window.draw(textLoad);
+
             // Кнопка "Выход"
             sf::RectangleShape btn2(sf::Vector2f(300, 60));
             btn2.setPosition(150, 430);
@@ -187,11 +246,11 @@ int main() {
             text2.setPosition(300, 460);
             window.draw(text2);
 
-            sf::Text help("Press Enter or click to start", font, 18);
+            sf::Text help("Press Enter or click to start / Load Game", font, 18);
             help.setFillColor(sf::Color(150, 150, 150));
             tr = help.getLocalBounds();
             help.setOrigin(tr.width / 2, tr.height / 2);
-            help.setPosition(300, 550);
+            help.setPosition(300, 580);
             window.draw(help);
         }
 
@@ -212,6 +271,11 @@ int main() {
                 escText.setFillColor(sf::Color(150, 150, 150));
                 escText.setPosition(30, 650);
                 window.draw(escText);
+
+                sf::Text saveText("F - save, L - load", font, 16);
+                saveText.setFillColor(sf::Color(150, 150, 150));
+                saveText.setPosition(30, 670);
+                window.draw(saveText);
             }
 
             // Поле
