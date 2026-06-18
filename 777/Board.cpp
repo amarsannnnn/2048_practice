@@ -54,20 +54,23 @@ bool Board::slideRowLeft(int row[4], int& scoreGained) {
     int temp[4] = {0};
     int targetIdx = 0;
 
+    // Переписываем все ненулевые элементы в temp
     for (int i = 0; i < 4; ++i) {
         if (row[i] != 0) {
             temp[targetIdx++] = row[i];
         }
     }
 
+    // ===== слияние =====
     for (int i = 0; i < 3; ++i) {
         if (temp[i] != 0 && temp[i] == temp[i + 1]) {
             temp[i] *= 2;
             scoreGained += temp[i];
-            temp[i + 1] = 0;
+            temp[i + 1] = 0; // Очищаем вторую плитку
         }
     }
 
+    // ===== повторное сжатие =====
     int final[4] = {0};
     int finalIdx = 0;
     for (int i = 0; i < 4; ++i) {

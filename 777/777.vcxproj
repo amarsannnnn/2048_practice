@@ -136,11 +136,13 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Board.cpp" />
+    <ClCompile Include="HighScoreManager.cpp" />
     <ClCompile Include="SaveManager.cpp" />
     <ClCompile Include="SFMLGame.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Board.h" />
+    <ClInclude Include="HighScoreManager.h" />
     <ClInclude Include="SaveManager.h" />
   </ItemGroup>
   <ItemGroup>

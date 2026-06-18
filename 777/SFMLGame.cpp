@@ -5,6 +5,7 @@
 #include <Windows.h>
 #include "Board.h"
 #include "SaveManager.h"
+#include "HighScoreManager.h"
 
 using namespace std;
 
@@ -53,6 +54,8 @@ int main() {
 
     Board board;
     GameState saveState;
+    HighScoreManager highScores;
+
     int best = 0;
 
     bool inMenu = true;
@@ -155,7 +158,7 @@ int main() {
                     float my = static_cast<float>(event.mouseButton.y);
 
                     if (inMenu) {
-                        // Новая игра
+                        // New Game (350-410)
                         if (mx >= 150 && mx <= 450 && my >= 350 && my <= 410) {
                             board.reset();
                             board.spawnTile();
@@ -164,7 +167,7 @@ int main() {
                             inMenu = false;
                             gameOver = false;
                         }
-                        // ЗАГРУЗКА (430-490)
+                        // Load Game (430-490)
                         if (mx >= 150 && mx <= 450 && my >= 430 && my <= 490) {
                             if (SaveManager::load("save.txt", saveState)) {
                                 board.setGrid(saveState.grid);
@@ -178,14 +181,26 @@ int main() {
                                 cout << "Нет сохранения!" << endl;
                             }
                         }
-                        // Выход
-                        if (mx >= 150 && mx <= 450 && my >= 430 && my <= 490) {
+                        // High Scores (510-570)
+                        if (mx >= 150 && mx <= 450 && my >= 510 && my <= 570) {
+                            const auto& top = highScores.getTopScores();
+                            cout << "=== HIGH SCORES ===" << endl;
+                            for (int i = 0; i < top.size(); i++) {
+                                cout << i + 1 << ". Score: " << top[i].score
+                                    << " | Tile: " << top[i].maxTile
+                                    << " | Date: " << top[i].date << endl;
+                            }
+                            if (top.empty()) cout << "No records yet!" << endl;
+                        }
+                        // Exit (590-650)
+                        if (mx >= 150 && mx <= 450 && my >= 590 && my <= 650) {
                             window.close();
                         }
-                    }
 
+                    }
                     if (gameOver) {
-                        if (mx >= 200 && mx <= 400 && my >= 450 && my <= 510) {
+                        // Кнопка "Menu" (200-400, 450-500)
+                        if (mx >= 200 && mx <= 400 && my >= 450 && my <= 500) {
                             inMenu = true;
                             gameOver = false;
                         }
@@ -193,7 +208,6 @@ int main() {
                 }
             }
         }
-
         window.clear(sf::Color(250, 248, 239));
 
         // ===== МЕНЮ =====
@@ -206,7 +220,7 @@ int main() {
             title.setPosition(300, 150);
             window.draw(title);
 
-            // Кнопка "Новая игра"
+            // Кнопка "New Game" (350-410)
             sf::RectangleShape btn1(sf::Vector2f(300, 60));
             btn1.setPosition(150, 350);
             btn1.setFillColor(sf::Color(143, 122, 102));
@@ -219,8 +233,7 @@ int main() {
             text1.setPosition(300, 380);
             window.draw(text1);
 
-
-            // ===== НОВАЯ КНОПКА "LOAD" =====
+            // Кнопка "Load Game" (430-490)
             sf::RectangleShape btnLoad(sf::Vector2f(300, 60));
             btnLoad.setPosition(150, 430);
             btnLoad.setFillColor(sf::Color(143, 122, 102));
@@ -233,9 +246,22 @@ int main() {
             textLoad.setPosition(300, 460);
             window.draw(textLoad);
 
-            // Кнопка "Выход"
+            // Кнопка "High Scores" (510-570)
+            sf::RectangleShape btnHigh(sf::Vector2f(300, 60));
+            btnHigh.setPosition(150, 510);
+            btnHigh.setFillColor(sf::Color(143, 122, 102));
+            window.draw(btnHigh);
+
+            sf::Text textHigh("High Scores", font, 24);
+            textHigh.setFillColor(sf::Color::White);
+            tr = textHigh.getLocalBounds();
+            textHigh.setOrigin(tr.width / 2, tr.height / 2);
+            textHigh.setPosition(300, 540);
+            window.draw(textHigh);
+
+            // Кнопка "Exit" (590-650)
             sf::RectangleShape btn2(sf::Vector2f(300, 60));
-            btn2.setPosition(150, 430);
+            btn2.setPosition(150, 590);
             btn2.setFillColor(sf::Color(143, 122, 102));
             window.draw(btn2);
 
@@ -243,14 +269,15 @@ int main() {
             text2.setFillColor(sf::Color::White);
             tr = text2.getLocalBounds();
             text2.setOrigin(tr.width / 2, tr.height / 2);
-            text2.setPosition(300, 460);
+            text2.setPosition(300, 620);
             window.draw(text2);
 
-            sf::Text help("Press Enter or click to start / Load Game", font, 18);
+            // Подсказка
+            sf::Text help("Press Enter or click to start", font, 18);
             help.setFillColor(sf::Color(150, 150, 150));
             tr = help.getLocalBounds();
             help.setOrigin(tr.width / 2, tr.height / 2);
-            help.setPosition(300, 580);
+            help.setPosition(300, 660);
             window.draw(help);
         }
 
@@ -307,6 +334,14 @@ int main() {
 
         // ===== GAME OVER =====
         if (gameOver) {
+            int maxTile = 0;
+            for (int r = 0; r < 4; r++)
+                for (int c = 0; c < 4; c++)
+                    if (board.getTile(r, c) > maxTile)
+                        maxTile = board.getTile(r, c);
+
+            highScores.addScore(board.getScore(), maxTile);
+
             sf::RectangleShape overlay(sf::Vector2f(600, 700));
             overlay.setFillColor(sf::Color(0, 0, 0, 180));
             window.draw(overlay);
