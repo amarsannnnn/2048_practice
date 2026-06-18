@@ -54,6 +54,7 @@ int main() {
     Board board;
     GameState saveState;
     HighScoreManager highScores;
+    bool isRecordAdded = false;
 
     int best = 0;
     bool showHint = false;
@@ -110,6 +111,7 @@ int main() {
                     board.spawnTile();
                     best = 0;
                     undoHistory.clear();
+                    isRecordAdded = false;
                     state = PLAYING;
                 }
 
@@ -201,6 +203,7 @@ int main() {
                             board.spawnTile();
                             best = 0;
                             undoHistory.clear();
+                            isRecordAdded = false;
                             state = PLAYING;
                         }
                         if (mx >= 150 && mx <= 550 && my >= 430 && my <= 490) {
@@ -401,6 +404,7 @@ int main() {
                 }
             }
             highScores.addScore(board.getScore(), maxTile);
+            isRecordAdded = true;
 
             sf::RectangleShape overlay(sf::Vector2f(700, 800));
             overlay.setFillColor(sf::Color(0, 0, 0, 180));

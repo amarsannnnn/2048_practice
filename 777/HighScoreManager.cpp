@@ -11,7 +11,6 @@ void HighScoreManager::loadFromFile() {
     scores.clear();
     std::ifstream file(filename);
     if (!file.is_open()) {
-        // Если файла нет — создаём пустой
         saveToFile();
         return;
     }
@@ -33,11 +32,11 @@ void HighScoreManager::loadFromFile() {
                 hs.maxTile = std::stoi(tileStr);
                 hs.date = dateStr;
                 scores.push_back(hs);
-            } catch (...) {}
+            }
+            catch (...) {}
         }
     }
     file.close();
-
     sortAndTrim();
 }
 
@@ -57,14 +56,21 @@ void HighScoreManager::saveToFile() {
 
     for (const auto& hs : scores) {
         file << hs.score << ","
-             << hs.maxTile << ","
-             << hs.date << "\n";
+            << hs.maxTile << ","
+            << hs.date << "\n";
     }
     file.close();
 }
 
 void HighScoreManager::addScore(int score, int maxTile) {
-    // Получаем текущую дату
+    if (score == 0) return;
+
+    for (const auto& hs : scores) {
+        if (hs.score == score && hs.maxTile == maxTile) {
+            return;
+        }
+    }
+
     std::time_t t = std::time(nullptr);
     std::tm tm_info;
     localtime_s(&tm_info, &t);
@@ -77,7 +83,11 @@ void HighScoreManager::addScore(int score, int maxTile) {
     hs.date = std::string(buffer);
 
     scores.push_back(hs);
-
     sortAndTrim();
+    saveToFile();
+}
+
+void HighScoreManager::clearAll() {
+    scores.clear();
     saveToFile();
 }

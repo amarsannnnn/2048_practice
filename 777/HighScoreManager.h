@@ -9,7 +9,6 @@ struct HighScore {
     int maxTile;
     std::string date;
 };
-
 class HighScoreManager {
 private:
     std::vector<HighScore> scores;
@@ -23,5 +22,6 @@ public:
     void addScore(int score, int maxTile);
     void loadFromFile();
     void saveToFile();
+    void clearAll();
     const std::vector<HighScore>& getTopScores() const { return scores; }
 };
