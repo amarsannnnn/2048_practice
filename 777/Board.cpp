@@ -229,3 +229,13 @@ void Board::setGrid(const int inGrid[4][4]) {
         }
     }
 }
+
+int Board::getEmptyCellsCount() const {
+    int count = 0;
+    for (int r = 0; r < 4; ++r) {
+        for (int c = 0; c < 4; ++c) {
+            if (grid[r][c] == 0) count++;
+        }
+    }
+    return count;
+}

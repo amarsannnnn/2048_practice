@@ -1,6 +1,7 @@
 #include "HighScoreManager.h"
 #include <sstream>
 #include <ctime>
+#include <fstream>
 
 HighScoreManager::HighScoreManager(const std::string& file) : filename(file) {
     loadFromFile();
@@ -9,7 +10,11 @@ HighScoreManager::HighScoreManager(const std::string& file) : filename(file) {
 void HighScoreManager::loadFromFile() {
     scores.clear();
     std::ifstream file(filename);
-    if (!file.is_open()) return;
+    if (!file.is_open()) {
+        // Если файла нет — создаём пустой
+        saveToFile();
+        return;
+    }
 
     std::string line;
     while (std::getline(file, line)) {
@@ -28,20 +33,21 @@ void HighScoreManager::loadFromFile() {
                 hs.maxTile = std::stoi(tileStr);
                 hs.date = dateStr;
                 scores.push_back(hs);
-            }
-            catch (...) {}
+            } catch (...) {}
         }
     }
     file.close();
 
-    // Сортируем по убыванию счёта
+    sortAndTrim();
+}
+
+void HighScoreManager::sortAndTrim() {
     std::sort(scores.begin(), scores.end(),
         [](const HighScore& a, const HighScore& b) {
             if (a.maxTile != b.maxTile) return a.maxTile > b.maxTile;
             return a.score > b.score;
         });
 
-    // Оставляем только топ-5
     if (scores.size() > 5) scores.resize(5);
 }
 
@@ -51,8 +57,8 @@ void HighScoreManager::saveToFile() {
 
     for (const auto& hs : scores) {
         file << hs.score << ","
-            << hs.maxTile << ","
-            << hs.date << "\n";
+             << hs.maxTile << ","
+             << hs.date << "\n";
     }
     file.close();
 }
@@ -72,13 +78,6 @@ void HighScoreManager::addScore(int score, int maxTile) {
 
     scores.push_back(hs);
 
-    // Сортируем
-    std::sort(scores.begin(), scores.end(),
-        [](const HighScore& a, const HighScore& b) {
-            if (a.maxTile != b.maxTile) return a.maxTile > b.maxTile;
-            return a.score > b.score;
-        });
-
-    if (scores.size() > 5) scores.resize(5);
+    sortAndTrim();
     saveToFile();
 }

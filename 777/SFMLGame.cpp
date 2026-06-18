@@ -10,13 +10,11 @@
 
 using namespace std;
 
-// Русский язык в консоли
 void fixConsole() {
     SetConsoleCP(1251);
     SetConsoleOutputCP(1251);
 }
 
-// Цвета плиток
 sf::Color getTileColor(int val) {
     switch (val) {
     case 0: return sf::Color(200, 190, 180);
@@ -35,11 +33,8 @@ sf::Color getTileColor(int val) {
     }
 }
 
-// Загрузка шрифта
 bool initFont(sf::Font& font) {
-    string paths[] = {
-        "C:\\Windows\\Fonts\\arial.ttf"
-    };
+    string paths[] = { "C:\\Windows\\Fonts\\arial.ttf" };
     for (const auto& path : paths) {
         if (font.loadFromFile(path)) return true;
     }
@@ -50,26 +45,22 @@ int main() {
     fixConsole();
     srand(static_cast<unsigned int>(time(nullptr)));
 
-    // Окно
     sf::RenderWindow window(sf::VideoMode(700, 800), "2048");
     window.setFramerateLimit(60);
 
-    // Шрифт
     sf::Font font;
     bool fontLoaded = initFont(font);
 
-    // Игровые объекты
     Board board;
     GameState saveState;
     HighScoreManager highScores;
 
     int best = 0;
+    bool showHint = false;
 
-    // Состояния игры
     enum State { MENU, PLAYING, GAMEOVER, HIGHSCORES };
     State state = MENU;
 
-    // Структура для Undo
     struct UndoState {
         int grid[4][4];
         int score;
@@ -78,7 +69,6 @@ int main() {
     vector<UndoState> undoHistory;
     const int MAX_UNDO = 10;
 
-    // Сохранение состояния для Undo
     auto saveUndoState = [&]() {
         UndoState state;
         board.getGrid(state.grid);
@@ -90,7 +80,6 @@ int main() {
         }
         };
 
-    // Отмена хода
     auto undoMove = [&]() {
         if (undoHistory.empty()) return;
         UndoState state = undoHistory.back();
@@ -100,7 +89,6 @@ int main() {
         best = state.best;
         };
 
-    // Главный цикл
     while (window.isOpen()) {
         sf::Event event;
         while (window.pollEvent(event)) {
@@ -108,9 +96,7 @@ int main() {
                 window.close();
             }
 
-            // Обработка клавиш
             if (event.type == sf::Event::KeyPressed) {
-                // ESC
                 if (event.key.code == sf::Keyboard::Escape) {
                     if (state == MENU) window.close();
                     else if (state == PLAYING) state = MENU;
@@ -118,7 +104,6 @@ int main() {
                     else if (state == GAMEOVER) state = MENU;
                 }
 
-                // ENTER в меню
                 if (state == MENU && event.key.code == sf::Keyboard::Enter) {
                     board.reset();
                     board.spawnTile();
@@ -128,7 +113,10 @@ int main() {
                     state = PLAYING;
                 }
 
-                // Управление в игре
+                if (event.key.code == sf::Keyboard::H && state == PLAYING) {
+                    showHint = !showHint;
+                }
+
                 if (state == PLAYING) {
                     bool moved = false;
 
@@ -149,7 +137,6 @@ int main() {
                         moved = board.moveDown();
                     }
 
-                    // Отмена хода U
                     if (event.key.code == sf::Keyboard::U) {
                         undoMove();
                         moved = false;
@@ -160,7 +147,6 @@ int main() {
                         if (board.getScore() > best) best = board.getScore();
                     }
 
-                    // Проверка победы и поражения
                     bool win = false;
                     for (int r = 0; r < 4; r++) {
                         for (int c = 0; c < 4; c++) {
@@ -173,12 +159,10 @@ int main() {
                     }
                 }
 
-                // ENTER на GAME OVER
                 if (state == GAMEOVER && event.key.code == sf::Keyboard::Enter) {
                     state = MENU;
                 }
 
-                // Сохранение F
                 if (event.key.code == sf::Keyboard::F && state == PLAYING) {
                     saveState.score = board.getScore();
                     saveState.best = best;
@@ -190,7 +174,6 @@ int main() {
                     }
                 }
 
-                // Загрузка L
                 if (event.key.code == sf::Keyboard::L && state == MENU) {
                     if (SaveManager::load("save.txt", saveState)) {
                         board.setGrid(saveState.grid);
@@ -206,15 +189,13 @@ int main() {
                 }
             }
 
-            // Обработка кликов мыши
             if (event.type == sf::Event::MouseButtonPressed) {
                 if (event.mouseButton.button == sf::Mouse::Left) {
                     float mx = static_cast<float>(event.mouseButton.x);
                     float my = static_cast<float>(event.mouseButton.y);
 
                     if (state == MENU) {
-                        // New Game
-                        if (mx >= 150 && mx <= 450 && my >= 350 && my <= 410) {
+                        if (mx >= 150 && mx <= 550 && my >= 350 && my <= 410) {
                             board.reset();
                             board.spawnTile();
                             board.spawnTile();
@@ -222,8 +203,7 @@ int main() {
                             undoHistory.clear();
                             state = PLAYING;
                         }
-                        // Load Game
-                        if (mx >= 150 && mx <= 450 && my >= 430 && my <= 490) {
+                        if (mx >= 150 && mx <= 550 && my >= 430 && my <= 490) {
                             if (SaveManager::load("save.txt", saveState)) {
                                 board.setGrid(saveState.grid);
                                 board.setScore(saveState.score);
@@ -236,24 +216,22 @@ int main() {
                                 cout << "Нет сохранения!" << endl;
                             }
                         }
-                        // High Scores
-                        if (mx >= 150 && mx <= 450 && my >= 510 && my <= 570) {
+                        if (mx >= 150 && mx <= 550 && my >= 510 && my <= 570) {
                             state = HIGHSCORES;
                         }
-                        // Exit
-                        if (mx >= 150 && mx <= 450 && my >= 590 && my <= 650) {
+                        if (mx >= 150 && mx <= 550 && my >= 590 && my <= 650) {
                             window.close();
                         }
                     }
 
                     if (state == GAMEOVER) {
-                        if (mx >= 200 && mx <= 400 && my >= 450 && my <= 500) {
+                        if (mx >= 240 && mx <= 460 && my >= 480 && my <= 535) {
                             state = MENU;
                         }
                     }
 
                     if (state == HIGHSCORES) {
-                        if (mx >= 200 && mx <= 400 && my >= 600 && my <= 650) {
+                        if (mx >= 240 && mx <= 460 && my >= 610 && my <= 665) {
                             state = MENU;
                         }
                     }
@@ -263,18 +241,16 @@ int main() {
 
         window.clear(sf::Color(250, 248, 239));
 
-        // Отрисовка меню
         if (state == MENU) {
-            sf::Text title("2048", font, 80);
+            sf::Text title("2048", font, 90);
             title.setFillColor(sf::Color(119, 110, 101));
             title.setStyle(sf::Text::Bold);
             sf::FloatRect tr = title.getLocalBounds();
             title.setOrigin(tr.width / 2, tr.height / 2);
-            title.setPosition(300, 150);
+            title.setPosition(350, 150);
             window.draw(title);
 
-            // New Game
-            sf::RectangleShape btn1(sf::Vector2f(300, 60));
+            sf::RectangleShape btn1(sf::Vector2f(400, 60));
             btn1.setPosition(150, 350);
             btn1.setFillColor(sf::Color(143, 122, 102));
             window.draw(btn1);
@@ -282,11 +258,10 @@ int main() {
             text1.setFillColor(sf::Color::White);
             tr = text1.getLocalBounds();
             text1.setOrigin(tr.width / 2, tr.height / 2);
-            text1.setPosition(300, 380);
+            text1.setPosition(350, 380);
             window.draw(text1);
 
-            // Load Game
-            sf::RectangleShape btnLoad(sf::Vector2f(300, 60));
+            sf::RectangleShape btnLoad(sf::Vector2f(400, 60));
             btnLoad.setPosition(150, 430);
             btnLoad.setFillColor(sf::Color(143, 122, 102));
             window.draw(btnLoad);
@@ -294,11 +269,10 @@ int main() {
             textLoad.setFillColor(sf::Color::White);
             tr = textLoad.getLocalBounds();
             textLoad.setOrigin(tr.width / 2, tr.height / 2);
-            textLoad.setPosition(300, 460);
+            textLoad.setPosition(350, 460);
             window.draw(textLoad);
 
-            // High Scores
-            sf::RectangleShape btnHigh(sf::Vector2f(300, 60));
+            sf::RectangleShape btnHigh(sf::Vector2f(400, 60));
             btnHigh.setPosition(150, 510);
             btnHigh.setFillColor(sf::Color(143, 122, 102));
             window.draw(btnHigh);
@@ -306,11 +280,10 @@ int main() {
             textHigh.setFillColor(sf::Color::White);
             tr = textHigh.getLocalBounds();
             textHigh.setOrigin(tr.width / 2, tr.height / 2);
-            textHigh.setPosition(300, 540);
+            textHigh.setPosition(350, 540);
             window.draw(textHigh);
 
-            // Exit
-            sf::RectangleShape btn2(sf::Vector2f(300, 60));
+            sf::RectangleShape btn2(sf::Vector2f(400, 60));
             btn2.setPosition(150, 590);
             btn2.setFillColor(sf::Color(143, 122, 102));
             window.draw(btn2);
@@ -318,74 +291,108 @@ int main() {
             text2.setFillColor(sf::Color::White);
             tr = text2.getLocalBounds();
             text2.setOrigin(tr.width / 2, tr.height / 2);
-            text2.setPosition(300, 620);
+            text2.setPosition(350, 620);
             window.draw(text2);
 
             sf::Text help("Press Enter or click to start", font, 18);
             help.setFillColor(sf::Color(150, 150, 150));
             tr = help.getLocalBounds();
             help.setOrigin(tr.width / 2, tr.height / 2);
-            help.setPosition(300, 660);
+            help.setPosition(350, 670);
             window.draw(help);
         }
 
-        // Отрисовка игры
         else if (state == PLAYING) {
             if (fontLoaded) {
-                sf::Text scoreText("Score: " + to_string(board.getScore()), font, 28);
+                sf::Text scoreText("Score: " + to_string(board.getScore()), font, 30);
                 scoreText.setFillColor(sf::Color(119, 110, 101));
-                scoreText.setPosition(30, 20);
+                scoreText.setPosition(40, 20);
                 window.draw(scoreText);
 
-                sf::Text bestText("Best: " + to_string(best), font, 28);
+                sf::Text bestText("Best: " + to_string(best), font, 30);
                 bestText.setFillColor(sf::Color(119, 110, 101));
-                bestText.setPosition(30, 60);
+                bestText.setPosition(40, 60);
                 window.draw(bestText);
 
                 sf::Text escText("ESC - menu", font, 16);
                 escText.setFillColor(sf::Color(150, 150, 150));
-                escText.setPosition(30, 650);
+                escText.setPosition(40, 740);
                 window.draw(escText);
 
                 sf::Text saveText("F - save, L - load", font, 16);
                 saveText.setFillColor(sf::Color(150, 150, 150));
-                saveText.setPosition(30, 670);
+                saveText.setPosition(40, 760);
                 window.draw(saveText);
 
                 sf::Text undoText("U - undo (" + to_string(undoHistory.size()) + ")", font, 16);
                 undoText.setFillColor(sf::Color(150, 150, 150));
-                undoText.setPosition(30, 690);
+                undoText.setPosition(40, 780);
                 window.draw(undoText);
+
+                sf::Text hintText("H - hint " + string(showHint ? "[ON]" : "[OFF]"), font, 16);
+                hintText.setFillColor(showHint ? sf::Color(46, 139, 87) : sf::Color(150, 150, 150));
+                hintText.setPosition(300, 780);
+                window.draw(hintText);
+
+                if (showHint) {
+                    string arrow = "?";
+                    int bestScore = -1;
+
+                    Board temp1 = board;
+                    if (temp1.moveUp()) {
+                        int s = temp1.getEmptyCellsCount();
+                        if (s > bestScore) { bestScore = s; arrow = "UP"; }
+                    }
+                    Board temp2 = board;
+                    if (temp2.moveDown()) {
+                        int s = temp2.getEmptyCellsCount();
+                        if (s > bestScore) { bestScore = s; arrow = "DOWN"; }
+                    }
+                    Board temp3 = board;
+                    if (temp3.moveLeft()) {
+                        int s = temp3.getEmptyCellsCount();
+                        if (s > bestScore) { bestScore = s; arrow = "LEFT"; }
+                    }
+                    Board temp4 = board;
+                    if (temp4.moveRight()) {
+                        int s = temp4.getEmptyCellsCount();
+                        if (s > bestScore) { bestScore = s; arrow = "RIGHT"; }
+                    }
+
+                    sf::Text arrowText(arrow, font, 30);
+                    arrowText.setFillColor(sf::Color(255, 0, 0, 180));
+                    arrowText.setStyle(sf::Text::Bold);
+                    arrowText.setPosition(600, 20);
+                    window.draw(arrowText);
+                }
             }
 
-            // Игровое поле
             for (int r = 0; r < 4; r++) {
                 for (int c = 0; c < 4; c++) {
                     int val = board.getTile(r, c);
-                    float x = 30 + c * 135;
-                    float y = 100 + r * 135;
+                    float x = 50 + c * 155;
+                    float y = 120 + r * 155;
 
-                    sf::RectangleShape tile(sf::Vector2f(120, 120));
+                    sf::RectangleShape tile(sf::Vector2f(140, 140));
                     tile.setPosition(x, y);
                     tile.setFillColor(getTileColor(val));
-                    tile.setOutlineThickness(3);
+                    tile.setOutlineThickness(4);
                     tile.setOutlineColor(sf::Color(187, 173, 160));
                     window.draw(tile);
 
                     if (val != 0 && fontLoaded) {
-                        sf::Text num(to_string(val), font, 36);
+                        sf::Text num(to_string(val), font, 42);
                         num.setFillColor(sf::Color(119, 110, 101));
                         num.setStyle(sf::Text::Bold);
                         sf::FloatRect r2 = num.getLocalBounds();
                         num.setOrigin(r2.width / 2, r2.height / 2);
-                        num.setPosition(x + 60, y + 60);
+                        num.setPosition(x + 70, y + 70);
                         window.draw(num);
                     }
                 }
             }
         }
 
-        // Отрисовка GAME OVER
         else if (state == GAMEOVER) {
             int maxTile = 0;
             for (int r = 0; r < 4; r++) {
@@ -395,59 +402,58 @@ int main() {
             }
             highScores.addScore(board.getScore(), maxTile);
 
-            sf::RectangleShape overlay(sf::Vector2f(600, 700));
+            sf::RectangleShape overlay(sf::Vector2f(700, 800));
             overlay.setFillColor(sf::Color(0, 0, 0, 180));
             window.draw(overlay);
 
-            sf::Text title("GAME OVER", font, 60);
+            sf::Text title("GAME OVER", font, 70);
             title.setFillColor(sf::Color(219, 68, 85));
             title.setStyle(sf::Text::Bold);
             sf::FloatRect tr = title.getLocalBounds();
             title.setOrigin(tr.width / 2, tr.height / 2);
-            title.setPosition(300, 250);
+            title.setPosition(350, 280);
             window.draw(title);
 
-            sf::Text scoreText("Score: " + to_string(board.getScore()), font, 32);
+            sf::Text scoreText("Score: " + to_string(board.getScore()), font, 36);
             scoreText.setFillColor(sf::Color::White);
             tr = scoreText.getLocalBounds();
             scoreText.setOrigin(tr.width / 2, tr.height / 2);
-            scoreText.setPosition(300, 350);
+            scoreText.setPosition(350, 380);
             window.draw(scoreText);
 
-            sf::RectangleShape btn(sf::Vector2f(200, 50));
-            btn.setPosition(200, 450);
+            sf::RectangleShape btn(sf::Vector2f(220, 55));
+            btn.setPosition(240, 480);
             btn.setFillColor(sf::Color(143, 122, 102));
             window.draw(btn);
 
-            sf::Text btnText("Menu", font, 24);
+            sf::Text btnText("Menu", font, 26);
             btnText.setFillColor(sf::Color::White);
             tr = btnText.getLocalBounds();
             btnText.setOrigin(tr.width / 2, tr.height / 2);
-            btnText.setPosition(300, 475);
+            btnText.setPosition(350, 507);
             window.draw(btnText);
 
             sf::Text pressText("Press Enter or click", font, 18);
             pressText.setFillColor(sf::Color(200, 200, 200));
             tr = pressText.getLocalBounds();
             pressText.setOrigin(tr.width / 2, tr.height / 2);
-            pressText.setPosition(300, 540);
+            pressText.setPosition(350, 560);
             window.draw(pressText);
         }
 
-        // Отрисовка HIGH SCORES
         else if (state == HIGHSCORES) {
-            sf::Text title("HIGH SCORES", font, 48);
+            sf::Text title("HIGH SCORES", font, 50);
             title.setFillColor(sf::Color(119, 110, 101));
             title.setStyle(sf::Text::Bold);
             sf::FloatRect tr = title.getLocalBounds();
             title.setOrigin(tr.width / 2, tr.height / 2);
-            title.setPosition(300, 80);
+            title.setPosition(350, 90);
             window.draw(title);
 
             const auto& top = highScores.getTopScores();
-            float y = 180;
+            float y = 200;
             for (int i = 0; i < 5; i++) {
-                sf::RectangleShape bg(sf::Vector2f(400, 50));
+                sf::RectangleShape bg(sf::Vector2f(500, 55));
                 bg.setPosition(100, y);
                 bg.setFillColor(i % 2 == 0 ? sf::Color(238, 228, 218) : sf::Color(237, 224, 200));
                 window.draw(bg);
@@ -461,31 +467,31 @@ int main() {
                 else {
                     entry.setString(to_string(i + 1) + ". --- Empty ---");
                 }
-                entry.setCharacterSize(20);
+                entry.setCharacterSize(22);
                 entry.setFillColor(sf::Color(119, 110, 101));
-                entry.setPosition(120, y + 12);
+                entry.setPosition(120, y + 14);
                 window.draw(entry);
 
-                y += 65;
+                y += 70;
             }
 
-            sf::RectangleShape btn(sf::Vector2f(200, 50));
-            btn.setPosition(200, 600);
+            sf::RectangleShape btn(sf::Vector2f(220, 55));
+            btn.setPosition(240, 610);
             btn.setFillColor(sf::Color(143, 122, 102));
             window.draw(btn);
 
-            sf::Text btnText("Back", font, 24);
+            sf::Text btnText("Back", font, 26);
             btnText.setFillColor(sf::Color::White);
             tr = btnText.getLocalBounds();
             btnText.setOrigin(tr.width / 2, tr.height / 2);
-            btnText.setPosition(300, 625);
+            btnText.setPosition(350, 637);
             window.draw(btnText);
 
             sf::Text escHelp("Press ESC to return", font, 16);
             escHelp.setFillColor(sf::Color(150, 150, 150));
             tr = escHelp.getLocalBounds();
             escHelp.setOrigin(tr.width / 2, tr.height / 2);
-            escHelp.setPosition(300, 665);
+            escHelp.setPosition(350, 690);
             window.draw(escHelp);
         }
 

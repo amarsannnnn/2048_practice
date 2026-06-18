@@ -15,6 +15,8 @@ private:
     std::vector<HighScore> scores;
     std::string filename;
 
+    void sortAndTrim();
+
 public:
     HighScoreManager(const std::string& file = "highscores.txt");
 

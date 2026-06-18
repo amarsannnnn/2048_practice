@@ -23,4 +23,5 @@ public:
     bool hasAvailableMoves() const;
     void getGrid(int outGrid[4][4]) const;
     void setGrid(const int inGrid[4][4]);
+    int getEmptyCellsCount() const;
 };
